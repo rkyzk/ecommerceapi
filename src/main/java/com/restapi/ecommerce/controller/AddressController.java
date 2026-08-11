@@ -41,22 +41,9 @@ public class AddressController {
 	 * @return addressDTO
 	 */
 	@PostMapping("/addresses")
-	public ResponseEntity<AddressDTO> addAddress(@Valid @RequestBody AddressDTO addressDTO) {
-		User user = authUtil.loggedinUser();
-		AddressDTO addedDTO = addressService.addAddress(addressDTO, user);
-		return new ResponseEntity<AddressDTO>(addedDTO, HttpStatus.CREATED);
-	}
-
-	/**
-	 * Insert an address and return the object (leave user_id null)
-	 * 
-	 * @param addressDTO
-	 * @return addressDTO
-	 */
-	@PostMapping("/addresses/anonym")
-	public ResponseEntity<AddressDTO> addAddressWithoutUser(@Valid @RequestBody AddressDTO addressDTO) {
-		AddressDTO addedDTO = addressService.addAddress(addressDTO, null);
-		return new ResponseEntity<AddressDTO>(addedDTO, HttpStatus.CREATED);
+	public ResponseEntity<List<AddressDTO>> addAddresses(@Valid @RequestBody List<AddressDTO> addressList) {
+		List<AddressDTO> savedAddressList = addressService.addAddresses(addressList);
+		return new ResponseEntity<List<AddressDTO>>(savedAddressList, HttpStatus.CREATED);
 	}
 
 	/**

@@ -9,7 +9,7 @@ import jakarta.transaction.Transactional;
 
 /** address service interface */
 public interface AddressService {
-	AddressDTO addAddress(AddressDTO address, User user);
+	List<AddressDTO> addAddresses(List<AddressDTO> addressesList);
 	List<AddressDTO> getUserAddresses(User user);
 
 	@Transactional

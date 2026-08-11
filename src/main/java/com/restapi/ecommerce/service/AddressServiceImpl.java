@@ -15,6 +15,7 @@ import com.restapi.ecommerce.exceptions.ResourceNotFoundException;
 import com.restapi.ecommerce.payload.AddressDTO;
 import com.restapi.ecommerce.repository.AddressRepository;
 import com.restapi.ecommerce.repository.OrderRepository;
+import com.restapi.ecommerce.utils.AuthUtil;
 
 import jakarta.transaction.Transactional;
 
@@ -30,19 +31,27 @@ public class AddressServiceImpl implements AddressService {
 	@Autowired
 	private OrderRepository orderRepository;
 
+	@Autowired
+	private AuthUtil authUtil;
+
 	@Value("${msg.address.service001}")
 	private String msg001;
 
 	/**
-	 * add an address
+	 * add addresses
 	 */
 	@Override
-	public AddressDTO addAddress(AddressDTO addressDTO, User user) {
-		if (user != null) addressDTO.setUser(user);
-		Address address = modelMapper.map(addressDTO, Address.class);
-		address.setUpdateDate(LocalDateTime.now());
-		Address savedAddress = addressRepository.save(address);
-		return modelMapper.map(savedAddress, AddressDTO.class);
+	public List<AddressDTO> addAddresses(List<AddressDTO> addressList) {
+		return addressList.stream()
+				.map(addrDTO -> {
+					Address address = modelMapper.map(addrDTO, Address.class);
+					// if user id is set, set user
+					if (address.getUser() != null && address.getUser().getUserId() != null) {
+						address.setUser(authUtil.loggedinUser());
+					}
+					address.setUpdateDate(LocalDateTime.now());
+					return modelMapper.map(addressRepository.save(address), AddressDTO.class);
+				}).toList();
 	}
 
 	/**
@@ -107,6 +116,7 @@ public class AddressServiceImpl implements AddressService {
 	 * the address won't be deleted but user id will be set to null
 	 * 
 	 */
+	@Transactional
 	@Override
 	public String deleteAddress(Long addressId) {
 		Address address = addressRepository.findByAddressId(addressId)
