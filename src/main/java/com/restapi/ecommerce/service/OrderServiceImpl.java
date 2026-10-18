@@ -25,7 +25,6 @@ import com.restapi.ecommerce.entity.Product;
 import com.restapi.ecommerce.entity.SalesCount;
 import com.restapi.ecommerce.entity.User;
 import com.restapi.ecommerce.exceptions.ResourceNotFoundException;
-import com.restapi.ecommerce.payload.AddressDTO;
 import com.restapi.ecommerce.payload.OrderDTO;
 import com.restapi.ecommerce.payload.OrderRequestDTO;
 import com.restapi.ecommerce.payload.OrderRequestWithAddressesDTO;
@@ -119,60 +118,61 @@ public class OrderServiceImpl implements OrderService {
 	@Transactional
 	@Override
 	public OrderDTO placeOrderWithNewAddresses(OrderRequestWithAddressesDTO orderRequestDTO) {
-		User user = authUtil.loggedinUser();
-		// save addresses
-		Long shippingAddressId = orderRequestDTO.getShippingAddressDTO().getAddressId();
-		Address shippingAddress = null;
-		if (shippingAddressId == 0) {
-			AddressDTO savedSAddressDTO = addressService.addAddress(orderRequestDTO.getShippingAddressDTO(),
-					orderRequestDTO.getShippingAddressDTO().getUser() != null ? user : null);
-			shippingAddress = modelMapper.map(savedSAddressDTO, Address.class);
-		} else {
-			shippingAddress = addressRepository.findById(shippingAddressId)
-					.orElseThrow(() -> new ResourceNotFoundException("Address", "id", shippingAddressId));
-		}
-		Address billingAddress = null;
-		if (orderRequestDTO.getBillingAddressDTO() != null) {
-			Long billingAddressId = orderRequestDTO.getBillingAddressDTO().getAddressId();
-			if (billingAddressId == -1) {
-				AddressDTO savedBAddressDTO = addressService.addAddress(orderRequestDTO.getBillingAddressDTO(),
-						orderRequestDTO.getBillingAddressDTO().getUser() != null ? user : null);
-				billingAddress = modelMapper.map(savedBAddressDTO, Address.class);
-			} else if (billingAddressId > 0){
-				billingAddress = addressRepository.findById(billingAddressId)
-						.orElseThrow(() -> new ResourceNotFoundException("Address", "id", billingAddressId));
-			}
-		}
-		// save cart
-		Cart cart = modelMapper.map(orderRequestDTO.getCartDTO(), Cart.class);
-		Cart newCart = cartRepository.save(cart);
-		Set<CartItem> items = orderRequestDTO.getCartDTO().getCartItems();
-		for (CartItem item: items) {
-			item.setCart(newCart);
-			cartItemRepository.save(item);
-			// update product stock
-			Product product = productRepository.findById(item.getProduct().getId())
-					.orElseThrow(() -> new ResourceNotFoundException("Product", "id", item.getProduct().getId()));
-			product.setQuantity(product.getQuantity() - item.getQuantity());
-			productRepository.save(product);
-			// update sales count
-			updateSalesQuantity(product, item.getQuantity());
-		}
-		Cart cartToUpdate = cartRepository.findById(newCart.getId())
-				.orElseThrow(() -> new ResourceNotFoundException("Cart", "id", newCart.getId()));
-		Instant currTime = Instant.now();
-		cartToUpdate.setOrderedAt(currTime);
-		cart.setUser(user);
-		Cart savedCart = cartRepository.save(cart);
-		Payment payment = new Payment(orderRequestDTO.getPgPaymentId(),
-				orderRequestDTO.getPgStatus(), orderRequestDTO.getPgResponseMessage(),
-				orderRequestDTO.getPgName());
-		Payment savedPayment = paymentRepository.save(payment);
-		Order newOrder = new Order(currTime, savedCart, user, savedPayment,
-				shippingAddress, billingAddress);
-		Order placedOrder = orderRepository.save(newOrder);
-		OrderDTO placedOrderDTO = modelMapper.map(placedOrder, OrderDTO.class);
-		return placedOrderDTO;
+//		User user = authUtil.loggedinUser();
+//		// save addresses
+//		Long shippingAddressId = orderRequestDTO.getShippingAddressDTO().getAddressId();
+//		Address shippingAddress = null;
+//		if (shippingAddressId == 0) {
+//			AddressDTO savedSAddressDTO = addressService.addAddress(orderRequestDTO.getShippingAddressDTO(),
+//					orderRequestDTO.getShippingAddressDTO().getUser() != null ? user : null);
+//			shippingAddress = modelMapper.map(savedSAddressDTO, Address.class);
+//		} else {
+//			shippingAddress = addressRepository.findById(shippingAddressId)
+//					.orElseThrow(() -> new ResourceNotFoundException("Address", "id", shippingAddressId));
+//		}
+//		Address billingAddress = null;
+//		if (orderRequestDTO.getBillingAddressDTO() != null) {
+//			Long billingAddressId = orderRequestDTO.getBillingAddressDTO().getAddressId();
+//			if (billingAddressId == -1) {
+//				AddressDTO savedBAddressDTO = addressService.addAddress(orderRequestDTO.getBillingAddressDTO(),
+//						orderRequestDTO.getBillingAddressDTO().getUser() != null ? user : null);
+//				billingAddress = modelMapper.map(savedBAddressDTO, Address.class);
+//			} else if (billingAddressId > 0){
+//				billingAddress = addressRepository.findById(billingAddressId)
+//						.orElseThrow(() -> new ResourceNotFoundException("Address", "id", billingAddressId));
+//			}
+//		}
+//		// save cart
+//		Cart cart = modelMapper.map(orderRequestDTO.getCartDTO(), Cart.class);
+//		Cart newCart = cartRepository.save(cart);
+//		Set<CartItem> items = orderRequestDTO.getCartDTO().getCartItems();
+//		for (CartItem item: items) {
+//			item.setCart(newCart);
+//			cartItemRepository.save(item);
+//			// update product stock
+//			Product product = productRepository.findById(item.getProduct().getId())
+//					.orElseThrow(() -> new ResourceNotFoundException("Product", "id", item.getProduct().getId()));
+//			product.setQuantity(product.getQuantity() - item.getQuantity());
+//			productRepository.save(product);
+//			// update sales count
+//			updateSalesQuantity(product, item.getQuantity());
+//		}
+//		Cart cartToUpdate = cartRepository.findById(newCart.getId())
+//				.orElseThrow(() -> new ResourceNotFoundException("Cart", "id", newCart.getId()));
+//		Instant currTime = Instant.now();
+//		cartToUpdate.setOrderedAt(currTime);
+//		cart.setUser(user);
+//		Cart savedCart = cartRepository.save(cart);
+//		Payment payment = new Payment(orderRequestDTO.getPgPaymentId(),
+//				orderRequestDTO.getPgStatus(), orderRequestDTO.getPgResponseMessage(),
+//				orderRequestDTO.getPgName());
+//		Payment savedPayment = paymentRepository.save(payment);
+//		Order newOrder = new Order(currTime, savedCart, user, savedPayment,
+//				shippingAddress, billingAddress);
+//		Order placedOrder = orderRepository.save(newOrder);
+//		OrderDTO placedOrderDTO = modelMapper.map(placedOrder, OrderDTO.class);
+//		return placedOrderDTO;
+		return null;
 	}
 
 	/**

@@ -16,5 +16,6 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 	Address findByUserUserIdAndShippingAddressIsTrueAndDefaultAddressFlgIsTrue(Long userId);
 	Address findByUserUserIdAndShippingAddressIsFalseAndDefaultAddressFlgIsTrue(Long userId);
 	List<Address> findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescUpdateDateDesc(Long userId);
+	List<Address> findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescUpdateDateAsc(Long userId, boolean shippingAddress);
 	void deleteByAddressId(Long addressId);
 }
