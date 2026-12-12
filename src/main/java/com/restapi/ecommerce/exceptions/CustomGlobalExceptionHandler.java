@@ -10,7 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.restapi.ecommerce.payload.APIResponse;
+import com.restapi.ecommerce.common.payload.APIResponse;
 
 /**
  * Custom Global Exception class

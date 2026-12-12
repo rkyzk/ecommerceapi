@@ -7,8 +7,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
-import com.restapi.ecommerce.entity.User;
-import com.restapi.ecommerce.repository.UserRepository;
+import com.restapi.ecommerce.auth.entity.User;
+import com.restapi.ecommerce.auth.repository.UserRepository;
 
 @Component
 public class AuthUtil {
