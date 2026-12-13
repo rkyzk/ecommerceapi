@@ -78,7 +78,7 @@ public class AddressServiceImpl implements AddressService {
 		User user = authUtil.loggedinUser();
 
 		// get user's address list
-		List<Address> addressList = addressRepository.findByUserIdAndDeletedAtIsNull(user.getUserId());
+		List<Address> addressList = addressRepository.findByUserUserIdAndDeletedAtIsNull(user.getUserId());
 		addressList.forEach(address -> {
 			if (shippingAddrId != null && address.getAddressId() == shippingAddrId) {
 				// set shipping address to orderRequestDTO
@@ -143,7 +143,7 @@ public class AddressServiceImpl implements AddressService {
 	@Override
 	public List<AddressDTO> getUserAddresses(User user) {
 		List<Address> addresses = addressRepository
-				.findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescUpdateDateDesc(user.getUserId());
+				.findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescLastModifiedAtDesc(user.getUserId());
 		return addresses.stream().map(address -> modelMapper.map(address, AddressDTO.class)).toList();
 	}
 
@@ -185,7 +185,7 @@ public class AddressServiceImpl implements AddressService {
 	private void checkAndDeleteAddress(Long userId, boolean shippingAddress, int max) {
 		// get address list (shipping or billing)
 		List<Address> addressList = addressRepository
-				.findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescUpdateDateAsc(userId, shippingAddress);
+				.findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescLastModifiedAtAsc(userId, shippingAddress);
 		if (addressList.size() < max)
 			return;
 		// if there are more addresses than the max limit in the DB, delete the address

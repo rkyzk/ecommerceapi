@@ -48,6 +48,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, Product
 
     /** Update product stock */
 	@Modifying
-	@Query(value = "UPDATE Products p SET p.stock = :stock WHERE p.id = :id", nativeQuery = true)
+	@Query(value = "UPDATE Product p SET p.stock = :stock WHERE p.id = :id", nativeQuery = true)
 	public int updateProductStock(@Param("id") Long id, @Param("stock") Integer stock); 
 }

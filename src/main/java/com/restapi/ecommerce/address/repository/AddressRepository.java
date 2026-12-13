@@ -25,14 +25,14 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 
 	public Address findByUserUserIdAndShippingAddressIsFalseAndDefaultAddressFlgIsTrue(Long userId);
 
-	public List<Address> findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescUpdateDateDesc(Long userId);
+	public List<Address> findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescLastModifiedAtDesc(Long userId);
 
-	public List<Address> findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescUpdateDateAsc(Long userId, boolean shippingAddress);
+	public List<Address> findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescLastModifiedAtAsc(Long userId, boolean shippingAddress);
 
-	public List<Address> findByUserIdAndDeletedAtIsNull(Long userId);
+	public List<Address> findByUserUserIdAndDeletedAtIsNull(Long userId);
 
 	@Modifying
-    @Query("UPDATE Addresses a SET a.deleted_at = :date WHERE a.address_id = :id")
-	public Optional<Address> updateDeletedAt(@Param("address_id") Long id, 
-                            @Param("deleted_at") LocalDateTime date);
+    @Query("UPDATE Address a SET a.deletedAt = :date WHERE a.addressId = :id")
+	public Optional<Address> updateDeletedAt(@Param("id") Long id, 
+                            @Param("date") LocalDateTime date);
 }
