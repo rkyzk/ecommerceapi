@@ -5,6 +5,7 @@ import java.util.List;
 import com.restapi.ecommerce.product.entity.Product;
 
 public interface ProductRepositoryCustom {
+
 	/**
 	 * Get products filtered and sorted by given parameters.
 	 *
@@ -46,13 +47,4 @@ public interface ProductRepositoryCustom {
 	 * @return number of results
 	 */
 	Long getTotalElements(String categoryId, List<String> keywords, String colors);
-
-	/**
-	 * Update product stock
-	 * 
-	 * @param productId
-	 * @param stock
-	 * @return
-	 */
-	public Product updateProductQuantity(Long productId, Integer stock);
 }

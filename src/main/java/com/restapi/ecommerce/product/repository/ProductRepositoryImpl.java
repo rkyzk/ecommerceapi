@@ -3,7 +3,6 @@ package com.restapi.ecommerce.product.repository;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
 
 import com.restapi.ecommerce.product.entity.Product;
@@ -155,16 +154,4 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
         }
         return query.getResultList();
     }
-
-	/**
-	 * update product stock
-	 *
-	 * @param id
-	 * @param stock
-	 * @return product
-	 */
-	@Modifying
-	@Query(value="UPDATE products p SET p.stock = ?2 "
-			+ "where p.id = ?1", nativeQuery=true)
-	public Product updateProductStock(Long id, Integer stock);
 }

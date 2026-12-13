@@ -1,5 +1,6 @@
 package com.restapi.ecommerce.category.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,7 +42,9 @@ public class CategoryServiceImpl implements CategoryService {
 		Page<Category> categoryPage = categoryRepository.findAll(pageDetails);
 		List<Category> categories = categoryPage.getContent();
 		if (categories.isEmpty()) {
-			throw new APIException(msg001);
+			List<String> messages = new ArrayList<>();
+			messages.add(msg001);
+			throw new APIException(messages);
 		}
 		List<CategoryDTO> categoryDTOs = categories.stream()
 				.map(category -> modelMapper.map(category, CategoryDTO.class))

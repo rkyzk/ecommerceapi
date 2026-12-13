@@ -1,6 +1,7 @@
 package com.restapi.ecommerce.product.service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -79,7 +80,9 @@ public class ProductServiceImpl implements ProductService {
 					categoryId, keywordList, colorStr);
 		}
 		if (products.isEmpty()) {
-			throw new APIException(msg001); // "No products found."
+			List<String> messages = new ArrayList<>();
+			messages.add(msg001);
+			throw new APIException(messages); // "No products found."
 		}
 		List<ProductDTO> productDTOs = products.stream()
 				.map(product -> modelMapper.map(product, ProductDTO.class))
@@ -140,7 +143,9 @@ public class ProductServiceImpl implements ProductService {
 		Page<Product> productPage = productRepository.findByCategoryCategoryIdAndDeletedAtIsNull(categoryId, pageDetails);
 		List<Product> products = productPage.getContent();
 		if (products.isEmpty()) {
-			throw new APIException(msg001); // "No products found."
+			List<String> messages = new ArrayList<>();
+			messages.add(msg001);
+			throw new APIException(messages); // "No products found."
 		}
 		List<ProductDTO> productDTOs = products.stream()
 				.map(product -> modelMapper.map(product, ProductDTO.class))
@@ -165,8 +170,11 @@ public class ProductServiceImpl implements ProductService {
 				.orElseThrow(() -> new ResourceNotFoundException(
 						"Category", "categoryId", categoryId));
 		Product product = productRepository.findByProductName(productDTO.getProductName());
-		if (product != null)
-			throw new APIException(msg002); // "The product name is already used."
+		if (product != null) {
+			List<String> messages = new ArrayList<>();
+			messages.add(msg002);
+			throw new APIException(messages); // "The product name is already used."
+		}
 		productDTO.setCategory(category);
 		double specialPrice = productDTO.getPrice() * (1 - productDTO.getDiscount() * 0.01);
 		productDTO.setSpecialPrice(specialPrice);
@@ -206,7 +214,7 @@ public class ProductServiceImpl implements ProductService {
 		    //productDTO.setImagePath(imagePath);
 		}
 	    productToUpdate.setProductName(productDTO.getProductName());
-	    productToUpdate.setQuantity(productDTO.getQuantity());
+	    productToUpdate.setStock(productDTO.getStock());
 	    productToUpdate.setPrice(productDTO.getPrice());
 	    productToUpdate.setCategory(productDTO.getCategory());
 		Product updatedProduct = productRepository.save(productToUpdate);
@@ -243,7 +251,9 @@ public class ProductServiceImpl implements ProductService {
 		List<Product> products =
 				productRepository.findByFeaturedIsTrue();
 		if (products.isEmpty()) {
-			throw new APIException(msg003); // "No featured products present"
+			List<String> messages = new ArrayList<>();
+			messages.add(msg003);
+			throw new APIException(messages); // "No featured products present"
 		}
 		List<ProductDTO> productDTOs = products.stream()
 				.map(product -> modelMapper.map(product, ProductDTO.class))

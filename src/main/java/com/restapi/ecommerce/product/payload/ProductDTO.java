@@ -17,7 +17,7 @@ public class ProductDTO {
 
 	private Long id;
 	private String productName;
-	private Integer quantity;
+	private Integer stock;
 	private double price;
 	private double discount;
 	private double specialPrice;
