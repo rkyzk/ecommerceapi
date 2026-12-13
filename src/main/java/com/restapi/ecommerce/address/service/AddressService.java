@@ -8,7 +8,8 @@ import com.restapi.ecommerce.order.payload.OrderRequestDTO;
 
 /** address service interface */
 public interface AddressService {
-	public List<AddressDTO> saveAddresses(OrderRequestDTO orderRequestDto);
+
+	public void resolveAndPersistAddresses(OrderRequestDTO orderRequestDto);
 	List<AddressDTO> getUserAddresses(User user);
 
 	AddressDTO getAddress(Long addressId);

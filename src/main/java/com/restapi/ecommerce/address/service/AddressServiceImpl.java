@@ -17,20 +17,17 @@ import com.restapi.ecommerce.address.repository.AddressRepository;
 import com.restapi.ecommerce.auth.entity.User;
 import com.restapi.ecommerce.exceptions.ResourceNotFoundException;
 import com.restapi.ecommerce.order.payload.OrderRequestDTO;
-import com.restapi.ecommerce.order.repository.OrderRepository;
 import com.restapi.ecommerce.utils.AuthUtil;
 
 /** address service implementation */
 @Service
 public class AddressServiceImpl implements AddressService {
+
 	@Autowired
 	private ModelMapper modelMapper;
 
 	@Autowired
 	private AddressRepository addressRepository;
-
-	@Autowired
-	private OrderRepository orderRepository;
 
 	@Autowired
 	private AuthUtil authUtil;
@@ -41,13 +38,79 @@ public class AddressServiceImpl implements AddressService {
 	private static final Logger logger = LoggerFactory.getLogger(AddressServiceImpl.class);
 
 	/**
+	 * Save or update addresses if saveAddrFlg is true. If OrderRequestDTO instance
+	 * doesn't include address data, fetch them and set the data to orderRequestDto.
+	 * 
+	 * @param orderRequestDto
+	 */
+	@Override
+	public void resolveAndPersistAddresses(OrderRequestDTO orderRequestDto) {
+
+		if (orderRequestDto.getShippingAddressDTO().isSaveAddrFlg() || (orderRequestDto.getBillingAddressDTO() != null
+				&& orderRequestDto.getBillingAddressDTO().isSaveAddrFlg())) {
+			// If shipping and/or billing addresses are to be saved, save them.
+			saveAddresses(orderRequestDto);
+		}
+
+		// If shipping and/or billing addresses are to be fetched from the DB, fetch
+		// them and set them to OrderRequestDto
+		boolean needShippingAddr = orderRequestDto.getShippingAddressDTO().getFullname() == null;
+		boolean needBillingAddr = orderRequestDto.getBillingAddressDTO() != null
+				&& orderRequestDto.getBillingAddressDTO().getFullname() == null;
+		if (needShippingAddr || needBillingAddr) {
+			setAddressToOrderRequestDto(orderRequestDto,
+					needShippingAddr ? orderRequestDto.getShippingAddressDTO().getAddressId() : null,
+					needBillingAddr ? orderRequestDto.getBillingAddressDTO().getAddressId() : null);
+		}
+	}
+
+	/**
+	 * Get shipping address and/or billings address and set them to OrderRequestDTO
+	 * instance.
+	 * 
+	 * @param orderRequestDto
+	 * @param userId
+	 * @param shippingAddrId
+	 * @param billingAddrId
+	 */
+	private void setAddressToOrderRequestDto(OrderRequestDTO orderRequestDto, Long shippingAddrId, Long billingAddrId) {
+
+		User user = authUtil.loggedinUser();
+
+		// get user's address list
+		List<Address> addressList = addressRepository.findByUserIdAndDeletedAtIsNull(user.getUserId());
+		addressList.forEach(address -> {
+			if (shippingAddrId != null && address.getAddressId() == shippingAddrId) {
+				// set shipping address to orderRequestDTO
+				orderRequestDto.setShippingAddressDTO(modelMapper.map(address, AddressDTO.class));
+			}
+			if (billingAddrId != null && address.getAddressId() == billingAddrId) {
+				// set billing address to orderRequestDTO
+				orderRequestDto.setBillingAddressDTO(modelMapper.map(address, AddressDTO.class));
+			}
+		});
+
+		// If shipping and/or billing addresses with the given Address IDs are not found
+		// in the Addresses table, throw a ResourceNotFoundException
+		String notFoundAddrIds = null;
+		if (shippingAddrId != null && orderRequestDto.getShippingAddressDTO().getFullname() == null) {
+			notFoundAddrIds = shippingAddrId.toString();
+		}
+		if (billingAddrId != null && orderRequestDto.getBillingAddressDTO().getFullname() == null) {
+			notFoundAddrIds += ", " + billingAddrId.toString();
+		}
+		if (notFoundAddrIds != null) {
+			throw new ResourceNotFoundException("Address(es)", "Address ID(s)", notFoundAddrIds);
+		}
+	}
+
+	/**
 	 * save addresses
 	 *
 	 * @param addressList
 	 * @return list of saved addresses
 	 */
-	@Override
-	public List<AddressDTO> saveAddresses(OrderRequestDTO orderRequestDto) {
+	private List<AddressDTO> saveAddresses(OrderRequestDTO orderRequestDto) {
 		User user = authUtil.loggedinUser();
 		List<Address> addressList = new ArrayList<>();
 		if (orderRequestDto.getShippingAddressDTO().isSaveAddrFlg()) {
@@ -117,7 +180,7 @@ public class AddressServiceImpl implements AddressService {
 	 *
 	 * @param userId
 	 * @param shippingAddress
-	 * @param max             number of addresses that can be stored in the DB
+	 * @param max number of addresses that can be stored in the DB
 	 */
 	private void checkAndDeleteAddress(Long userId, boolean shippingAddress, int max) {
 		// get address list (shipping or billing)

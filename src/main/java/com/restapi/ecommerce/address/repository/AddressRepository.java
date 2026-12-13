@@ -29,6 +29,8 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 
 	public List<Address> findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescUpdateDateAsc(Long userId, boolean shippingAddress);
 
+	public List<Address> findByUserIdAndDeletedAtIsNull(Long userId);
+
 	@Modifying
     @Query("UPDATE Addresses a SET a.deleted_at = :date WHERE a.address_id = :id")
 	public Optional<Address> updateDeletedAt(@Param("address_id") Long id, 

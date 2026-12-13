@@ -31,6 +31,7 @@ import com.stripe.model.PaymentIntent;
 @RestController
 @RequestMapping("/api")
 public class OrderController {
+
 	@Autowired
 	private OrderService orderService;
 
@@ -38,27 +39,15 @@ public class OrderController {
 	private StripeService stripeService;
 
 	/**
-	 * Place order (without registering new addresses)
-	 *
-	 * @param orderRequestDTO
-	 * @return
-	 */
-//	@PostMapping("/order")
-//	public ResponseEntity<OrderDTO> placeOrder(@RequestBody
-//			OrderRequestDTO2 orderRequestDTO) {
-//		OrderDTO placedOrderDTO = orderService.placeOrder(orderRequestDTO);
-//		return new ResponseEntity<OrderDTO>(placedOrderDTO, HttpStatus.CREATED);
-//	}
-
-	/**
-	 * Place order (register new addresses)
+	 * Place order
 	 * 
 	 * @param orderRequestDTO
-	 * @return
+	 * @return Order Dto
 	 */
 	@PostMapping("/order")
-	public ResponseEntity<OrderDTO> placeOrderWithNewAddresses(@RequestBody
+	public ResponseEntity<OrderDTO> placeOrder(@RequestBody
 			OrderRequestDTO orderRequestDTO) {
+
 		OrderDTO placedOrderDTO = orderService.placeOrder(orderRequestDTO);
 		return new ResponseEntity<OrderDTO>(placedOrderDTO, HttpStatus.CREATED);
 	}

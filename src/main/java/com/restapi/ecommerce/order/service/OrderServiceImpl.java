@@ -69,22 +69,21 @@ public class OrderServiceImpl implements OrderService {
 
 	@Transactional
 	@Override
-	public OrderDTO placeOrder(OrderRequestDTO orderRequestDTO) {
+	public OrderDTO placeOrder(OrderRequestDTO orderRequestDto) {
 
 		LocalDateTime currTime = LocalDateTime.now();
-		// check product stock and insert into cart table
-		CartDTO savedCart = cartService.saveCart(orderRequestDTO.getCartDTO(), currTime);
-		// save addresses
-		if (orderRequestDTO.getShippingAddressDTO().isSaveAddrFlg()
-				|| (orderRequestDTO.getBillingAddressDTO() != null
-						&& orderRequestDTO.getBillingAddressDTO().isSaveAddrFlg())) {
-			addressService.saveAddresses(orderRequestDTO);
-		}
+		// Check product stock, update product stock, and insert cart data into Carts table.
+		CartDTO savedCart = cartService.saveCart(orderRequestDto.getCartDTO(), currTime);
+
+		// Save or update addresses if saveAddrFlg is true.
+		// If stored addresses will be used, set the data to orderRequestDto.
+		addressService.resolveAndPersistAddresses(orderRequestDto);
+
 		// save order and return order DTO
-		return saveOrder(orderRequestDTO, savedCart, currTime);
+		return saveOrder(orderRequestDto, savedCart, currTime);
 	}
 
-	private Payment savePayment(OrderRequestDTO orderRequestDTO) {
+	private Payment savePayment(OrderRequestDTO orderRequestDto) {
 
 		Payment payment = new Payment(orderRequestDTO.getPgPaymentId(), orderRequestDTO.getPgStatus(),
 				orderRequestDTO.getPgResponseMessage(), orderRequestDTO.getPgName());
