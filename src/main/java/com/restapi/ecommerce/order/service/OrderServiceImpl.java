@@ -1,6 +1,5 @@
 package com.restapi.ecommerce.order.service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -12,11 +11,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.restapi.ecommerce.address.entity.Address;
 import com.restapi.ecommerce.address.repository.AddressRepository;
 import com.restapi.ecommerce.address.service.AddressService;
 import com.restapi.ecommerce.auth.entity.User;
-import com.restapi.ecommerce.cart.payload.CartDTO;
+import com.restapi.ecommerce.cart.entity.Cart;
 import com.restapi.ecommerce.cart.repository.CartItemRepository;
+import com.restapi.ecommerce.cart.repository.SalesCountRepository;
 import com.restapi.ecommerce.cart.service.CartService;
 import com.restapi.ecommerce.order.entity.Order;
 import com.restapi.ecommerce.order.payload.OrderDTO;
@@ -25,11 +26,7 @@ import com.restapi.ecommerce.order.payload.OrderResponse;
 import com.restapi.ecommerce.order.repository.OrderRepository;
 import com.restapi.ecommerce.payment.entity.Payment;
 import com.restapi.ecommerce.payment.repository.PaymentRepository;
-import com.restapi.ecommerce.product.entity.CompositePrimaryKey;
-import com.restapi.ecommerce.product.entity.Product;
-import com.restapi.ecommerce.product.entity.SalesCount;
 import com.restapi.ecommerce.product.repository.ProductRepository;
-import com.restapi.ecommerce.product.repository.SalesCountRepository;
 import com.restapi.ecommerce.utils.AuthUtil;
 
 import jakarta.transaction.Transactional;
@@ -37,6 +34,7 @@ import jakarta.transaction.Transactional;
 /** order service implementation */
 @Service
 public class OrderServiceImpl implements OrderService {
+
 	@Autowired
 	OrderRepository orderRepository;
 
@@ -67,13 +65,20 @@ public class OrderServiceImpl implements OrderService {
 	@Autowired
 	AddressService addressService;
 
+	/**
+	 * Place order.
+	 * 
+	 * @param orderRequestDto
+	 * @return placed order data
+	 */
 	@Transactional
 	@Override
 	public OrderDTO placeOrder(OrderRequestDTO orderRequestDto) {
 
 		LocalDateTime currTime = LocalDateTime.now();
-		// Check product stock, update product stock, and insert cart data into Carts table.
-		CartDTO savedCart = cartService.saveCart(orderRequestDto.getCartDTO(), currTime);
+		// Check product stock, update product stock and sales_count, and insert cart
+		// data into Carts table.
+		Cart savedCart = cartService.saveCart(orderRequestDto.getCartDTO(), currTime);
 
 		// Save or update addresses if saveAddrFlg is true.
 		// If stored addresses will be used, set the data to orderRequestDto.
@@ -83,25 +88,36 @@ public class OrderServiceImpl implements OrderService {
 		return saveOrder(orderRequestDto, savedCart, currTime);
 	}
 
-	private Payment savePayment(OrderRequestDTO orderRequestDto) {
-
-		Payment payment = new Payment(orderRequestDTO.getPgPaymentId(), orderRequestDTO.getPgStatus(),
-				orderRequestDTO.getPgResponseMessage(), orderRequestDTO.getPgName());
-		return paymentRepository.save(payment);
-	}
-
-	private OrderDTO saveOrder(OrderRequestDTO orderRequestDTO, CartDTO savedCart, LocalDateTime currTime) {
+	/**
+	 * Insert order data to Orders table and return saved order data.
+	 * 
+	 * @param orderRequestDTO
+	 * @param savedCart
+	 * @param currTime
+	 * @return saved OrderDTO instance
+	 */
+	private OrderDTO saveOrder(OrderRequestDTO orderRequestDTO, Cart savedCart, LocalDateTime currTime) {
 
 		Payment payment = savePayment(orderRequestDTO);
-		Order newOrder = new Order(currTime,
-				savedCart,
-				authUtil.loggedinUser(),
-				payment,
-				orderRequestDTO.getShippingAddressDTO(),
-				orderRequestDTO.getBillingAddressDTO());
-//		Order placedOrder = orderRepository.save(newOrder);
-//		OrderDTO placedOrderDTO = modelMapper.map(placedOrder, OrderDTO.class);
-//		return placedOrderDTO;
+
+		Order newOrder = new Order(currTime, savedCart, authUtil.loggedinUser(), payment,
+				modelMapper.map(orderRequestDTO.getShippingAddressDTO(), Address.class),
+				modelMapper.map(orderRequestDTO.getBillingAddressDTO(), Address.class));
+		Order placedOrder = orderRepository.save(newOrder);
+		return modelMapper.map(placedOrder, OrderDTO.class);
+	}
+
+	/**
+	 * Insert payment information and return the saved Payment instance.
+	 * 
+	 * @param orderRequestDto
+	 * @return saved Payment instance
+	 */
+	private Payment savePayment(OrderRequestDTO orderRequestDto) {
+
+		Payment payment = new Payment(orderRequestDto.getPgPaymentId(), orderRequestDto.getPgStatus(),
+				orderRequestDto.getPgResponseMessage(), orderRequestDto.getPgName());
+		return paymentRepository.save(payment);
 	}
 
 	/**
@@ -132,21 +148,5 @@ public class OrderServiceImpl implements OrderService {
 		response.setTotalPages(orderPage.getTotalPages());
 		response.setLastPage(orderPage.isLast());
 		return response;
-	}
-
-	/**
-	 * Update sales count
-	 *
-	 * @param product
-	 * @param quantity
-	 */
-	private void updateSalesQuantity(Product product, int quantity) {
-		LocalDate date = LocalDate.now();
-		SalesCount salesCnt = salesCountRepository.findById(new CompositePrimaryKey(product, date))
-				.orElse(salesCountRepository.save(new SalesCount(product, date, quantity)));
-		if (salesCnt != null) {
-			salesCnt.setQuantity((salesCnt.getQuantity() + quantity));
-			salesCountRepository.save(salesCnt);
-		}
 	}
 }

@@ -1,6 +1,6 @@
 package com.restapi.ecommerce.order.entity;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 import com.restapi.ecommerce.address.entity.Address;
 import com.restapi.ecommerce.auth.entity.User;
@@ -32,7 +32,7 @@ public class Order {
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	private Long orderId;
-	private Instant orderDate;
+	private LocalDateTime orderedDate;
 	private String orderStatus;
 
 	@OneToOne
@@ -61,9 +61,10 @@ public class Order {
 	@JoinColumn(name="review_id")
 	private Review review;
 
-	public Order(Instant orderDate, Cart cart, User user, Payment payment,
+	public Order(LocalDateTime orderedDate, Cart cart, User user, Payment payment,
 			Address shippingAddress, Address billingAddress) {
-		this.orderDate = orderDate;
+
+		this.orderedDate = orderedDate;
 		this.orderStatus = "placed";
 		this.cart = cart;
 		this.user = user;

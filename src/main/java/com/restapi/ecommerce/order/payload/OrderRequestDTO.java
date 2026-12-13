@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderRequestDTO {
+
 	@NotNull
 	private AddressDTO shippingAddressDTO;
 	private AddressDTO billingAddressDTO;
@@ -25,8 +26,4 @@ public class OrderRequestDTO {
     private String pgStatus;
 	@NotNull
     private String pgResponseMessage;
-
-	private boolean isShippingAddrEdited;
-	private boolean isBillingAddrEdited;
-
 }

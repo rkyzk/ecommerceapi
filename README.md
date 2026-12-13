@@ -31,7 +31,8 @@ The source code for the frontend application can be found <a href="https://githu
 
 <h2 id="link2">Endpoints in Controller Classes</h2>
  
-#### ProductController<br>
+<h3>Product</h3>
+<h4>Product Controller</h4>
 
   | Nr  | Functions                | API Endpoints        | Methods |
   |:--: | :----------------------- | :--------------------| :-----: |
@@ -39,7 +40,8 @@ The source code for the frontend application can be found <a href="https://githu
   | 2   | return product detail    | /public/product/detail/{productId}| get   | 
   | 3   | return product data of<br> a specific category| /public/categories/ <br>{categoryId}/products| get   |            
  
-#### AuthController<br>
+<h3>Auth</h3>
+<h4>Auth Controller</h4>
 
 | Nr  | Functions                | API Endpoints        | Methods |
 |:--: | :----------------------- | :--------------------| :-----: |
@@ -50,7 +52,8 @@ The source code for the frontend application can be found <a href="https://githu
 | 5   | get user data            | /api/auth/user       | get     | 
 
  
-#### CategoryController (Flower kinds)<br>
+<h3>Category</h3>
+<h4>Category Controller</h4>
 
 | Nr  | Functions                | API Endpoints            | Methods |
 |:--: | :----------------------- | :------------------------| :----- |
@@ -59,7 +62,8 @@ The source code for the frontend application can be found <a href="https://githu
 | 3   | update a category        | /api/admin/categories/<br>{categoryId} | put   | 
 | 4   | delete a category        | /api/admin/categories/<br>delete/{categoryId}| delete| 
 
-#### AddressController<br>
+<h3>Address</h3>
+<h4>Address Controller</h4>
 
 | Nr  | Functions                | API Endpoints               | Methods |
 |:--: | :----------------------- | :---------------------------| :-------|
@@ -70,7 +74,8 @@ The source code for the frontend application can be found <a href="https://githu
 | 5   | update address by id     | /api/addresses /{addressId} | put     |
 | 6   | delete address by id     | /api/addresses /{addressId} | delete  |
 
-#### CartController<br>
+<h3>Cart</h3>
+<h4>Cart Controller</h4>
 
 | Nr  | Functions                | API Endpoints        | Methods |
 |:--: | :----------------------- | :--------------------| :----- |
@@ -79,14 +84,27 @@ The source code for the frontend application can be found <a href="https://githu
 | 3   | get cart data of the current user| /carts/user/cart  | get    | 
 
 
-#### OrderController<br>
+<h3>Order</h3>
+<h4>OrderController.java</h4>
 
-| Nr  | Functions                | API Endpoints        | Methods |
-|:--: | :----------------------- | :--------------------| :------ |
-| 1   | Place order (without<br>registering new addresses)|/order| post   |
-| 2   | Place order (register<br>new addresses)|/order/newaddresses| post   |
-| 3   | Get current user's <br>order list|/order-history| get   |
-| 4   |Create and return a payment<br>intent(use Stripe API)|/order/stripe-client-secret|post|
+| Nr  | Functions                | API Endpoints        | Methods |Method called |corresponding service class
+|:--: | :----------------------- | :--------------------| :------ |:------ |:------ |
+| 1   | Place order              |/order                | post   |placeOrder|OrderServiceImpl.java|
+| 2   | Get current user's <br>order list|/order-history| get   |||
+| 3   |Create and return a payment<br>intent(use Stripe API)|/order/stripe-client-secret|post|||
+
+<h4>OrderServiceImpl.java</h4>
+<h5>1. placeOrder(OrderRequestDTO orderRequestDTO)</h5>
+- Check product stock.  If any requested products are out of stock or lack sufficient quantity, throw an exception and return a list of error messages containing all affected products.
+- Otherwise update the stock (Products table)and sales count (Sales_Count table) of each requested product.
+- Insert cart data into Carts table.
+- Insert or update shipping address and/or billing address into Addresses table, if the saveAddrFlg is true.
+- If the shipping address and/or billing address need to be acquired from the Addresses table,
+fetch data and set them to the OrderRequestDto.
+- Insert OrderRequest data into the Orders table.
+
+and insert into cart table
+
 
 #### ReviewController<br>
 

@@ -1,4 +1,4 @@
-package com.restapi.ecommerce.product.repository;
+package com.restapi.ecommerce.cart.repository;
 
 import java.util.Optional;
 
@@ -10,6 +10,6 @@ import com.restapi.ecommerce.product.entity.SalesCount;
 
 @Repository
 public interface SalesCountRepository extends JpaRepository<SalesCount, CompositePrimaryKey>{
-	Optional<SalesCount> findById(CompositePrimaryKey compositePrimaryKey);
 
+	Optional<SalesCount> findById(CompositePrimaryKey compositePrimaryKey);
 }

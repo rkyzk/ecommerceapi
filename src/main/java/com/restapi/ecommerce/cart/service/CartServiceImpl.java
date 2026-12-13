@@ -1,5 +1,6 @@
 package com.restapi.ecommerce.cart.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -16,9 +17,12 @@ import com.restapi.ecommerce.cart.entity.Cart;
 import com.restapi.ecommerce.cart.payload.CartDTO;
 import com.restapi.ecommerce.cart.repository.CartItemRepository;
 import com.restapi.ecommerce.cart.repository.CartRepository;
+import com.restapi.ecommerce.cart.repository.SalesCountRepository;
 import com.restapi.ecommerce.exceptions.APIException;
 import com.restapi.ecommerce.exceptions.ResourceNotFoundException;
+import com.restapi.ecommerce.product.entity.CompositePrimaryKey;
 import com.restapi.ecommerce.product.entity.Product;
+import com.restapi.ecommerce.product.entity.SalesCount;
 import com.restapi.ecommerce.product.repository.ProductRepository;
 import com.restapi.ecommerce.utils.AuthUtil;
 
@@ -33,6 +37,9 @@ public class CartServiceImpl implements CartService {
 
 	@Autowired
 	CartItemRepository cartItemRepository;
+
+	@Autowired
+	SalesCountRepository salesCountRepository;
 
 	@Autowired
 	ModelMapper modelMapper;
@@ -60,7 +67,7 @@ public class CartServiceImpl implements CartService {
 	 * 
 	 * @param cartDto
 	 */
-	public CartDTO saveCart(CartDTO cartDto, LocalDateTime currTime) {
+	public Cart saveCart(CartDTO cartDto, LocalDateTime currTime) {
 
 		// check product stock and update the product stock
 		// if any product is left fewer than demanded, throw an exception send error
@@ -76,12 +83,13 @@ public class CartServiceImpl implements CartService {
 	}
 
 	/**
-	 * check product stock and update the product stock if any product is left fewer
-	 * than demanded, throw an exception and send error messages.
+	 * Check product stock, and if any product is left fewer than demanded,<br>
+	 * throw an exception and send error messages.<br>
+	 * If the stock is sufficient, update the product stock and Sales_Count table.
 	 * 
 	 * @param productId
 	 * @param quantity
-	 * @return error message
+	 * @return error message or null if no error occurs
 	 */
 	private String checkProductStock(Long productId, int quantity) {
 		Optional<Product> product = productRepository.findById(productId);
@@ -96,6 +104,8 @@ public class CartServiceImpl implements CartService {
 		}
 		// update product stock
 		productRepository.updateProductStock(productId, product.get().getStock() - quantity);
+		// update Sales_Count Table
+		updateSalesQuantity(product.get(), quantity);
 		return null;
 	}
 
@@ -107,12 +117,12 @@ public class CartServiceImpl implements CartService {
 	 * @param quantity
 	 * @return saved cartDTO
 	 */
-	private CartDTO saveCartAndCartItems(CartDTO cartDto, LocalDateTime currTime) {
+	private Cart saveCartAndCartItems(CartDTO cartDto, LocalDateTime currTime) {
 
 		cartDto.getCartItems().stream().map(item -> cartItemRepository.save(item));
 		cartDto.setTotalPrice(getTotalPrice(cartDto));
 		cartDto.setOrderedAt(currTime);
-		return modelMapper.map(cartRepository.save(modelMapper.map(cartDto, Cart.class)), CartDTO.class);
+		return cartRepository.save(modelMapper.map(cartDto, Cart.class));
 	}
 
 	/**
@@ -122,9 +132,26 @@ public class CartServiceImpl implements CartService {
 	 * @return total price of the cart
 	 */
 	public Double getTotalPrice(CartDTO cartDto) {
+
 		return cartDto.getCartItems().stream().map(item -> item.getProduct().getPrice() * item.getQuantity())
 				.reduce(0.0, Double::sum);
+	}
 
+	/**
+	 * Update sales count
+	 *
+	 * @param product
+	 * @param quantity
+	 */
+	private void updateSalesQuantity(Product product, int quantity) {
+
+		LocalDate date = LocalDate.now();
+		SalesCount salesCnt = salesCountRepository.findById(new CompositePrimaryKey(product, date))
+				.orElse(salesCountRepository.save(new SalesCount(product, date, quantity)));
+		if (salesCnt != null) {
+			salesCnt.setQuantity((salesCnt.getQuantity() + quantity));
+			salesCountRepository.save(salesCnt);
+		}
 	}
 
 	/**
