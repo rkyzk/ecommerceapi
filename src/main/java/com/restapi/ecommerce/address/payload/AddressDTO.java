@@ -2,8 +2,6 @@ package com.restapi.ecommerce.address.payload;
 
 import java.time.LocalDateTime;
 
-import com.restapi.ecommerce.auth.entity.User;
-
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,19 +15,20 @@ public class AddressDTO {
 	@NotBlank
 	private String fullname;
 	private boolean defaultAddressFlg;
-	private boolean shippingAddress;
-	private boolean saveAddrFlg;
+	private boolean shippingAddr;
+	private boolean saveAddr;
 	@NotBlank
-	private String streetAddress1;
-	@NotBlank
-	private String streetAddress2;
-	private String streetAddress3;
-	@NotBlank
-	private String city;
+	private String postalCode;
 	@NotBlank
 	private String prefecture;
 	@NotBlank
-	private String postalCode;
+	private String city;
+	@NotBlank
+	private String district;
+	@NotBlank
+	private String streetAddressLine1;
+
+	private String streetAddressLine2;
+
 	private LocalDateTime lastModifiedAt;
-	private User user;
 }

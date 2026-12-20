@@ -35,21 +35,11 @@ public class Address {
 
 	private boolean defaultAddressFlg;
 
-	private boolean shippingAddress;
+	private boolean shippingAddr;
 
 	@NotBlank
 	@Size(min = 2)
-	private String streetAddress1;
-
-	@NotBlank
-	@Size(min = 2)
-	private String streetAddress2;
-
-	private String streetAddress3;
-
-	@NotBlank
-	@Size(min = 2)
-	private String city;
+	private String postalCode;
 
 	@NotBlank
 	@Size(min = 2)
@@ -57,7 +47,17 @@ public class Address {
 
 	@NotBlank
 	@Size(min = 2)
-	private String postalCode;
+	private String city;
+
+	@NotBlank
+	@Size(min = 2)
+	private String district;
+
+	@NotBlank
+	@Size(min = 2)
+	private String streetAddressLine1;
+
+	private String streetAddressLine2;
 
 	@ToString.Exclude
 	@ManyToOne
@@ -68,17 +68,19 @@ public class Address {
 	private LocalDateTime deletedAt;
 
 	public Address(User user, String fullname, Boolean defaultAddressFlg,
-			Boolean shippingAddress, String streetAddress1, String streetAddress2,
-			String streetAddress3, String city, String prefecture, String postalCode) {
+			Boolean shippingAddr, String postalCode, String prefecture,
+			String city, String district, String streetAddressLine1,
+			String streetAddressLine2) {
+
 		this.user= user;
 		this.fullname = fullname;
 		this.defaultAddressFlg = defaultAddressFlg;
-		this.shippingAddress = shippingAddress;
-		this.streetAddress1 = streetAddress1;
-		this.streetAddress2 = streetAddress2;
-		this.streetAddress3 = streetAddress3;
-		this.city = city;
-		this.prefecture = prefecture;
+		this.shippingAddr = shippingAddr;
 		this.postalCode = postalCode;
+		this.prefecture = prefecture;
+		this.city = city;
+		this.district = district;
+		this.streetAddressLine1 = streetAddressLine1;
+		this.streetAddressLine2 = streetAddressLine2;
 	}
 }

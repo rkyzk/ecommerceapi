@@ -2,12 +2,16 @@ package com.restapi.ecommerce.order.entity;
 
 import java.time.LocalDateTime;
 
-import com.restapi.ecommerce.address.entity.Address;
+import com.restapi.ecommerce.address.payload.OrderAddressDTO;
 import com.restapi.ecommerce.auth.entity.User;
 import com.restapi.ecommerce.cart.entity.Cart;
 import com.restapi.ecommerce.payment.entity.Payment;
 import com.restapi.ecommerce.review.entity.Review;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -48,24 +52,80 @@ public class Order {
 	@JoinColumn(name="payment_id")
 	private Payment payment;
 
-	@ManyToOne
-	@JoinColumn(name="shipping_address_id")
-	@NotNull
-	private Address shippingAddress;
+	@Embedded
+	@AttributeOverrides({
+		@AttributeOverride(
+                name = "fullname", 
+                column = @Column(name = "shipping_fullname")
+        ),
+		@AttributeOverride(
+                name = "postalCode", 
+                column = @Column(name = "shipping_postal_code")
+        ),
+		@AttributeOverride(
+                name = "prefecture", 
+                column = @Column(name = "shipping_prefecture")
+        ),
+        @AttributeOverride(
+                name = "city", 
+                column = @Column(name = "shipping_city")
+        ),
+        @AttributeOverride(
+                name = "district", 
+                column = @Column(name = "shipping_district")
+        ),
+        @AttributeOverride(
+                name = "streetAddressLine1", 
+                column = @Column(name = "shipping_street_address_line1")
+        ),
+        @AttributeOverride(
+                name = "streetAddressLine2", 
+                column = @Column(name = "shipping_street_address_line2")
+        )
+    })
+	private OrderAddressDTO shippingAddress;
 
-	@ManyToOne
-	@JoinColumn(name="billing_address_id")
-	private Address billingAddress;
+	@Embedded
+	@AttributeOverrides({
+		@AttributeOverride(
+                name = "fullname", 
+                column = @Column(name = "billing_fullname")
+        ),
+		@AttributeOverride(
+                name = "postalCode", 
+                column = @Column(name = "billing_postal_code")
+        ),
+		@AttributeOverride(
+                name = "prefecture", 
+                column = @Column(name = "billing_prefecture")
+        ),
+        @AttributeOverride(
+                name = "city", 
+                column = @Column(name = "billing_city")
+        ),
+        @AttributeOverride(
+                name = "district", 
+                column = @Column(name = "billing_district")
+        ),
+        @AttributeOverride(
+                name = "streetAddressLine1", 
+                column = @Column(name = "billing_street_address_line1")
+        ),
+        @AttributeOverride(
+                name = "streetAddressLine2", 
+                column = @Column(name = "billing_street_address_line2")
+        )
+    })
+	private OrderAddressDTO billingAddress;
 
 	@OneToOne
 	@JoinColumn(name="review_id")
 	private Review review;
 
-	public Order(LocalDateTime orderedDate, Cart cart, User user, Payment payment,
-			Address shippingAddress, Address billingAddress) {
-
+	public Order(LocalDateTime orderedDate, @NotNull Cart cart, User user, Payment payment,
+			OrderAddressDTO shippingAddress, OrderAddressDTO billingAddress) {
+		super();
 		this.orderedDate = orderedDate;
-		this.orderStatus = "placed";
 		this.cart = cart;
 		this.user = user;
 		this.payment = payment;

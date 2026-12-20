@@ -2,7 +2,7 @@ package com.restapi.ecommerce.order.payload;
 
 import java.time.LocalDateTime;
 
-import com.restapi.ecommerce.address.entity.Address;
+import com.restapi.ecommerce.address.payload.AddressDTO;
 import com.restapi.ecommerce.auth.entity.User;
 import com.restapi.ecommerce.cart.entity.Cart;
 import com.restapi.ecommerce.review.entity.Review;
@@ -18,6 +18,8 @@ public class OrderDTO {
 	private Cart cart;
 	private User user;
 	private Review review;
-	private Address shippingAddress;
-	private Address billingAddress;
+
+	private AddressDTO shippingAddress;
+	private AddressDTO billingAddress;
+
 }

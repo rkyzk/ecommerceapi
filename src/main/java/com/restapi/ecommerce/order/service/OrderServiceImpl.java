@@ -11,7 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import com.restapi.ecommerce.address.entity.Address;
+import com.restapi.ecommerce.address.payload.OrderAddressDTO;
 import com.restapi.ecommerce.address.repository.AddressRepository;
 import com.restapi.ecommerce.address.service.AddressService;
 import com.restapi.ecommerce.auth.entity.User;
@@ -100,11 +100,21 @@ public class OrderServiceImpl implements OrderService {
 
 		Payment payment = savePayment(orderRequestDTO);
 
-		Order newOrder = new Order(currTime, savedCart, authUtil.loggedinUser(), payment,
-				modelMapper.map(orderRequestDTO.getShippingAddressDTO(), Address.class),
-				modelMapper.map(orderRequestDTO.getBillingAddressDTO(), Address.class));
+		Order newOrder = new Order(currTime,
+				savedCart,
+				authUtil.loggedinUser(),
+				payment,
+				modelMapper.map(orderRequestDTO.getShippingAddressDTO(), OrderAddressDTO.class),
+				modelMapper.map(orderRequestDTO.getBillingAddressDTO(), OrderAddressDTO.class));
 		Order placedOrder = orderRepository.save(newOrder);
-		return modelMapper.map(placedOrder, OrderDTO.class);
+		OrderDTO orderDTO = modelMapper.map(placedOrder, OrderDTO.class);
+		if (orderRequestDTO.getShippingAddressDTO().isSaveAddr()) {
+			orderDTO.setShippingAddress(orderRequestDTO.getShippingAddressDTO());
+		}
+		if (orderRequestDTO.getBillingAddressDTO().isSaveAddr()) {
+			orderDTO.setBillingAddress(orderRequestDTO.getBillingAddressDTO());
+		}
+		return orderDTO;
 	}
 
 	/**

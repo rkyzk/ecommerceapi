@@ -15,19 +15,19 @@ import com.restapi.ecommerce.address.entity.Address;
 @Repository
 public interface AddressRepository extends JpaRepository<Address, Long> {
 
-	public Optional<Address> findByUserUserIdAndShippingAddressIsTrue(Long userId);
+	public Optional<Address> findByUserUserIdAndShippingAddrIsTrue(Long userId);
 
 	public Optional<Address> findByAddressId(Long addressId);
 
-	public Address findByUserUserIdAndShippingAddressIsFalse(Long userId);
+	public Address findByUserUserIdAndShippingAddrIsFalse(Long userId);
 
-	public Address findByUserUserIdAndShippingAddressIsTrueAndDefaultAddressFlgIsTrue(Long userId);
+	public Address findByUserUserIdAndShippingAddrIsTrueAndDefaultAddressFlgIsTrue(Long userId);
 
-	public Address findByUserUserIdAndShippingAddressIsFalseAndDefaultAddressFlgIsTrue(Long userId);
+	public Address findByUserUserIdAndShippingAddrIsFalseAndDefaultAddressFlgIsTrue(Long userId);
 
-	public List<Address> findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescLastModifiedAtDesc(Long userId);
+	public List<Address> findByUserUserIdOrderByShippingAddrDescDefaultAddressFlgDescLastModifiedAtDesc(Long userId);
 
-	public List<Address> findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescLastModifiedAtAsc(Long userId, boolean shippingAddress);
+	public List<Address> findByUserUserIdAndShippingAddrOrderByDefaultAddressFlgDescLastModifiedAtAsc(Long userId, boolean shippingAddress);
 
 	public List<Address> findByUserUserIdAndDeletedAtIsNull(Long userId);
 

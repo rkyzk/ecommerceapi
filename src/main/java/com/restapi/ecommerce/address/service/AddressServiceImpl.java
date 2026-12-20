@@ -46,16 +46,17 @@ public class AddressServiceImpl implements AddressService {
 	@Override
 	public void resolveAndPersistAddresses(OrderRequestDTO orderRequestDto) {
 
-		if (orderRequestDto.getShippingAddressDTO().isSaveAddrFlg() || (orderRequestDto.getBillingAddressDTO() != null
-				&& orderRequestDto.getBillingAddressDTO().isSaveAddrFlg())) {
+		if (orderRequestDto.getShippingAddressDTO().isSaveAddr() ||
+				orderRequestDto.getBillingAddressDTO().isSaveAddr()) {
 			// If shipping and/or billing addresses are to be saved, save them.
 			saveAddresses(orderRequestDto);
 		}
 
 		// If shipping and/or billing addresses are to be fetched from the DB, fetch
 		// them and set them to OrderRequestDto
-		boolean needShippingAddr = orderRequestDto.getShippingAddressDTO().getFullname() == null;
-		boolean needBillingAddr = orderRequestDto.getBillingAddressDTO() != null
+		boolean needShippingAddr = orderRequestDto.getShippingAddressDTO().getAddressId() > 0
+				&& orderRequestDto.getShippingAddressDTO().getFullname() == null;
+		boolean needBillingAddr = orderRequestDto.getBillingAddressDTO().getAddressId() > 0
 				&& orderRequestDto.getBillingAddressDTO().getFullname() == null;
 		if (needShippingAddr || needBillingAddr) {
 			setAddressToOrderRequestDto(orderRequestDto,
@@ -110,11 +111,11 @@ public class AddressServiceImpl implements AddressService {
 	 * @param addressList
 	 * @return list of saved addresses
 	 */
-	private List<AddressDTO> saveAddresses(OrderRequestDTO orderRequestDto) {
+	private void saveAddresses(OrderRequestDTO orderRequestDto) {
 		User user = authUtil.loggedinUser();
 		List<Address> addressList = new ArrayList<>();
-		if (orderRequestDto.getShippingAddressDTO().isSaveAddrFlg()) {
-			if (orderRequestDto.getShippingAddressDTO().getAddressId() == null) {
+		if (orderRequestDto.getShippingAddressDTO().isSaveAddr()) {
+			if (orderRequestDto.getShippingAddressDTO().getAddressId() != 0) {
 				// if a new address will be registered, delete old addresses
 				// in case more than 5 addresses are registered.
 				checkAndDeleteAddress(user.getUserId(), true, 5); // true for shipping address
@@ -123,8 +124,8 @@ public class AddressServiceImpl implements AddressService {
 			}
 			addressList.add(modelMapper.map(orderRequestDto.getShippingAddressDTO(), Address.class));
 		}
-		if (orderRequestDto.getBillingAddressDTO() != null && orderRequestDto.getBillingAddressDTO().isSaveAddrFlg()) {
-			if (orderRequestDto.getBillingAddressDTO().getAddressId() == null) {
+		if ( orderRequestDto.getBillingAddressDTO().isSaveAddr()) {
+			if (orderRequestDto.getBillingAddressDTO().getAddressId() != 0) {
 				// if a new address will be registered, delete old addresses
 				// in case more than 5 addresses are registered.
 				checkAndDeleteAddress(user.getUserId(), false, 5); // false for billing address
@@ -134,7 +135,14 @@ public class AddressServiceImpl implements AddressService {
 			addressList.add(modelMapper.map(orderRequestDto.getBillingAddressDTO(), Address.class));
 		}
 		addressList = addressRepository.saveAll(addressList);
-		return addressList.stream().map(address -> modelMapper.map(address, AddressDTO.class)).toList();
+		// set address ID to order Request DTO
+		addressList.forEach(address -> {
+			if (address.isShippingAddr()) {
+				orderRequestDto.getShippingAddressDTO().setAddressId(address.getAddressId());
+			} else {
+				orderRequestDto.getBillingAddressDTO().setAddressId(address.getAddressId());
+		    }
+		});
 	}
 
 	/**
@@ -143,7 +151,7 @@ public class AddressServiceImpl implements AddressService {
 	@Override
 	public List<AddressDTO> getUserAddresses(User user) {
 		List<Address> addresses = addressRepository
-				.findByUserUserIdOrderByShippingAddressDescDefaultAddressFlgDescLastModifiedAtDesc(user.getUserId());
+				.findByUserUserIdOrderByShippingAddrDescDefaultAddressFlgDescLastModifiedAtDesc(user.getUserId());
 		return addresses.stream().map(address -> modelMapper.map(address, AddressDTO.class)).toList();
 	}
 
@@ -180,12 +188,13 @@ public class AddressServiceImpl implements AddressService {
 	 *
 	 * @param userId
 	 * @param shippingAddress
-	 * @param max number of addresses that can be stored in the DB
+	 * @param max             number of addresses that can be stored in the DB
 	 */
 	private void checkAndDeleteAddress(Long userId, boolean shippingAddress, int max) {
 		// get address list (shipping or billing)
 		List<Address> addressList = addressRepository
-				.findByUserUserIdAndShippingAddressOrderByDefaultAddressFlgDescLastModifiedAtAsc(userId, shippingAddress);
+				.findByUserUserIdAndShippingAddrOrderByDefaultAddressFlgDescLastModifiedAtAsc(userId,
+						shippingAddress);
 		if (addressList.size() < max)
 			return;
 		// if there are more addresses than the max limit in the DB, delete the address
